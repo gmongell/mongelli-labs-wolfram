@@ -1,0 +1,19 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+Notebook[{
+Cell["Capillary pressure", "Title"],
+Cell["Mongelli Labs  |  Chemical engineering", "Subtitle"],
+Cell["What pressure jump supports a spherical droplet with one liquid-gas interface?", "Section"],
+Cell["Take surface tension 0.072 N/m and radius n millimeters. Balance pressure on a hemisphere against tension around its rim. Double the radius.", "Text"],
+Cell["The predicted pressure is 144/n Pa. Doubling the radius halves the jump.", "Text"],
+Cell["Evaluate each check separately in a fresh kernel. The expected value is True. These are new benchmark problems. Citations point to the source context and do not imply reproduction of its outputs.", "Text"],
+Cell["Method and implementation", "Section"],
+Cell["IUPAC Gold Book, surface tension  https://goldbook.iupac.org/terms/view/S06192", "Text"],
+Cell["Wolfram Research, VerificationTest. https://reference.wolfram.com/language/ref/VerificationTest.html", "Text"],
+Cell["Copyright (c) 2026 Guy Francis Mongelli, doing business as Mongelli Labs. All rights reserved for new original material. Earlier and third-party work retains its own terms.", "Text"],
+Cell["ML-INTERFACE-01   /   n = 1", "Subsection"],
+Cell["Mongelli Labs assignment. Use n = 1. Record your derivation and one independent check before running the test.", "Text"],
+Cell[BoxData[RowBox[{"VerificationTest","[","With","[","{","n","=","1","}",",","Module","[","{","g","=","72","/","1000",",","r","=","n","/","1000",",","p","}",",","p","=","2","*","g","/","r",";","p","==","144","/","n","&&","p","*","Pi","*","r","^","2","==","2","*","Pi","*","r","*","g","&&","2","*","(","2","*","g","/","(","2","*","r",")",")","==","p","]","]",",","True",",","TestID","->","\"ML-INTERFACE-01\"","]"}]], "Input"],
+Cell["Source context: EChE475_LaPlacePressures.nb  |  https://github.com/gmongell/Mathematica_PhD_CWRU_EChE/blob/8e7fe635881dd0483aea4724f4593c35140af13b/EChE475_LaPlacePressures.nb", "Text"],
+Cell["SHA-256: bd0d097ef99fb79d76afedbaff85ed7c108e9e9d3e0063f2aa0d863c797430f8", "Text"],
+Cell["For authorship and prior terms, consult the cited file and its repository.", "Text"]
+}, StyleDefinitions -> "Default.nb"]

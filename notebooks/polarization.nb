@@ -1,0 +1,19 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+Notebook[{
+Cell["Polarization and phase", "Title"],
+Cell["Mongelli Labs  |  Optics", "Subtitle"],
+Cell["Does a lossless quarter-wave plate conserve the norm of the Jones vector?", "Section"],
+Cell["Apply the diagonal matrix with entries 1 and I to the unnormalized field {1,n}. Repeat the transformation four times.", "Text"],
+Cell["The total intensity remains 1+n^2. Four applications restore the original vector.", "Text"],
+Cell["Evaluate each check separately in a fresh kernel. The expected value is True. These are new benchmark problems. Citations point to the source context and do not imply reproduction of its outputs.", "Text"],
+Cell["Method and implementation", "Section"],
+Cell["R. C. Jones, A New Calculus for the Treatment of Optical Systems, JOSA 31 (1941)  https://doi.org/10.1364/JOSA.31.000488", "Text"],
+Cell["Wolfram Research, VerificationTest. https://reference.wolfram.com/language/ref/VerificationTest.html", "Text"],
+Cell["Copyright (c) 2026 Guy Francis Mongelli, doing business as Mongelli Labs. All rights reserved for new original material. Earlier and third-party work retains its own terms.", "Text"],
+Cell["ML-POLARIZATION-01   /   n = 1", "Subsection"],
+Cell["Mongelli Labs assignment. Use n = 1. Record your derivation and one independent check before running the test.", "Text"],
+Cell[BoxData[RowBox[{"VerificationTest","[","With","[","{","n","=","1","}",",","Module","[","{","u","=","{","{","1",",","0","}",",","{","0",",","I","}","}",",","a","=","{","1",",","n","}",",","b","}",",","b","=","u",".","a",";","Conjugate","[","b","]",".","b","==","1","+","n","^","2","&&","MatrixPower","[","u",",","4","]",".","a","==","a","]","]",",","True",",","TestID","->","\"ML-POLARIZATION-01\"","]"}]], "Input"],
+Cell["Source context: ChE447.nb  |  https://github.com/gmongell/Mathematica_ChE_MS_UR/blob/e3c5b3aef282580e7a463b2e2292333238c933ac/ChE447.nb", "Text"],
+Cell["SHA-256: 64ec57bd84dc6b4992866fdea6e174e6eb3078240ac74e836655d5d63084b6f9", "Text"],
+Cell["For authorship and prior terms, consult the cited file and its repository.", "Text"]
+}, StyleDefinitions -> "Default.nb"]

@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "Cite this collection, its commit and the assignment ID. Cite the original authors of historical code separately."
+title: "Mongelli Labs Wolfram engineering notebooks"
+type: software
+authors:
+  - family-names: "Mongelli"
+    given-names: "Guy Francis"
+    affiliation: "Mongelli Labs"
+repository-code: "https://github.com/gmongell/mongelli-labs-wolfram"
+date-released: "2026-12-12"
+keywords:
+  - Wolfram Language
+  - chemical engineering
+  - applied mathematics
+  - computational optics
+  - molecular modeling
