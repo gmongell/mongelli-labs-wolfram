@@ -1,8 +1,23 @@
 # Mongelli Labs · Wolfram engineering notebooks
 
-Choose a physical or mathematical question below. Each guide links to a Wolfram notebook, worked checks, and the historical sources. The 15 notebooks contain 196 parameterized cases across five fields.
+Choose a physical or mathematical question below. Each guide links to a Wolfram notebook, worked checks, and the historical sources. The original 15 subject notebooks contain 196 parameterized cases across five fields. A separate differential equations notebook adds 25 worked assignments.
 
 **Start with [reactor staging](guides/reactors.md)** to compare conversion at fixed residence time. For a numerical check without a notebook front end, run the plain Wolfram Language file in [tests](tests/Check.wl).
+
+## Differential equations
+
+[Solver guide](equations/README.md) · [Wolfram Language package](equations/MongelliDE.wl) · [25 worked assignments](equations/Assignments.md) · [Notebook](equations/Assignments.nb)
+
+Solve selected ODE systems and PDEs using matrix propagation, coordinate transformations, Fourier modes and Green functions. The [source map](equations/ArchiveMap.csv) links 63 historical notebooks to the exercises. It includes reduced models and does not certify the original notebooks.
+
+From a fresh kernel at the repository root, evaluate:
+
+```wolfram
+Get["equations/MongelliDE.wl"];
+MLHeat[{{"DD",1,Pi},{"NN",2,Pi}},{x,y},1,1,t]
+```
+
+The result is exp(−5t) sin(x) cos(2y). The [97 checks and 25 exercises](equations/Results.txt) passed using Mathics3 10.0.1. Native Wolfram checks remain unrun.
 
 ## Problem guide
 

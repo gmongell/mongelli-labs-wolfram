@@ -1,0 +1,156 @@
+(* Mongelli Labs | (c) 2026 Guy Francis Mongelli. All rights reserved.
+   Run from the repository root in a fresh session. The model tests use
+   analytical residuals and boundary traces rather than stored output. *)
+Get["equations/MongelliDE.wl"];
+count=0;failed={};
+verify[id_,value_]:=(count=count+1;If[TrueQ[value],Print["PASS ",id],
+ AppendTo[failed,id];Print["FAIL ",id,"  ",value]]);
+zero[e_]:=TrueQ[Simplify[e]==0];
+zeroVec[v_]:=And@@(zero /@ Flatten[v]);
+cart=MLChart["Cartesian",{x,y}];pol=MLChart["Polar",{r,th}];
+xy={r Cos[th],r Sin[th]};
+verify["polar-metric",MLPullback[cart,xy,{r,th}][[2]]===pol[[2]]];
+verify["polar-connection",zero[MLGamma[pol,1,2,2]+r]&&zero[MLGamma[pol,2,1,2]-1/r]];
+verify["hessian-term",zero[MLConnectionChange[cart,xy,{r,th},1,2,2]-MLGamma[pol,1,2,2]]];
+verify["radial-vector",zero[MLChange[cart,xy,{r,th},Function[idx,{x,y}[[First[idx]]]],{1},{1}]-r]];
+verify["angular-covector",zero[MLChange[cart,xy,{r,th},Function[idx,{-y,x}[[First[idx]]]],{-1},{2}]-r^2]];
+verify["metric-compatibility",zero[MLCovariant[pol,Function[idx,Extract[pol[[2]],idx]],{-1,-1},{2,2},1]]];
+verify["mixed-rank-four",zero[MLCovariant[pol,Function[idx,If[idx[[1]]==idx[[2]]&&idx[[3]]==idx[[4]],1,0]],{1,-1,1,-1},{1,2,1,1},2]]];
+verify["rank-six-product",MLTensorEntry[{Table[{1,2,3,4},{6}],Table[{2,2,2,2},{6}]},{1,2,3,4,2,1}]==112];
+verify["bad-tensor-slot",Quiet[MLTensorEntry[{{{1,2}}},{3}]]===$Failed];
+verify["singular-chart",Quiet[MLMetric[{x,y},{{1,1},{1,1}}]]===$Failed];
+verify["asymmetric-metric",Quiet[MLMetric[{x,y},{{1,2},{0,1}}]]===$Failed];
+skew=MLPullback[cart,{u+v,v},{u,v}];
+verify["skew-laplacian",zero[MLLaplacian[skew,(u+v)^2+v^2]-4]];
+verify["cylindrical-harmonic",zero[MLLaplacian[MLChart["Cylindrical",{r,th,z}],r^2-2 z^2]]];
+verify["laplace-in-log-polar",zero[MLLaplacian[MLChart["LogPolar",{u,v}],u^2+v^2]-4 Exp[-2 u]]];
+verify["parabolic-laplacian",zero[MLLaplacian[MLChart["Parabolic",{u,v}],u^2+v^2]-4/(u^2+v^2)]];
+verify["elliptic-scale",zero[MLChart["Elliptic",{u,v}][[2,1,1]]-Sinh[u]^2-Sin[v]^2]];
+verify["toroidal-scale",zero[MLChart["Toroidal",{u,v,w}][[2,3,3]]-Sinh[u]^2/(Cosh[u]-Cos[v])^2]];
+verify["spherical-angular",zero[MLLaplacian[MLChart["Spherical",{r,th,ph}],r Cos[th]]]];
+verify["four-dimensional-wave",zero[MLLaplacian[MLChart["Minkowski",{t,x,y,z}],(t-x)^3]]];
+verify["hyperspherical-radial",zero[MLLaplacian[MLChart["Hyperspherical",{r,u,v,w}],r^2]-8]];
+verify["radial-degree",zero[MLRadial[r^3,r,7,3]]];
+verify["invalid-radial-degree",Quiet[MLRadial[r,r,1,2]]===$Failed];
+Do[q=Take[{x,y,z,w,u,v},dim];axes=Table[{"DD",1,Pi},{dim}];
+ sol=MLHeat[axes,q,1,2,t];
+ verify["heat-d"<>ToString[dim],zero[D[sol,t]-2 Total[Table[D[sol,{xi,2}],{xi,q}]]]&&
+ zero[(sol/.t->0)-Times@@(Sin /@ q)]&&And@@Table[zero[sol/.xi->0]&&zero[sol/.xi->Pi],{xi,q}]],
+ {dim,{1,2,3,4,6}}];
+Do[md=MLMode[{family,1,Pi},x];b=md[[1]];db=D[b,x];
+ verify["box-"<>family,zero[D[b,{x,2}]+md[[2]]*b]&&zero[Integrate[b^2,{x,0,Pi}]-md[[3]]]&&
+ If[family==="P",zero[(b/.x->Pi)-(b/.x->0)]&&zero[(db/.x->Pi)-(db/.x->0)],
+ zero[If[StringTake[family,1]==="D",b,db]/.x->0]&&zero[If[StringTake[family,-1]==="D",b,db]/.x->Pi]]],
+ {family,{"DD","DN","ND","NN","P"}}];
+verify["negative-periodic-index",MLMode[{"P",-2,2 Pi},x]==={Sin[2 x],4,Pi}];
+verify["no-dd-zero",Quiet[MLMode[{"DD",0,Pi},x]]===$Failed];
+verify["neumann-mean",MLProject[3,{{"NN",0,2}},{x}]==3];
+verify["nonzero-forcing-rejected",Quiet[MLPoisson[{{"NN",0,2}},{x},1,0]]===$Failed];
+verify["prescribed-poisson-mean",MLPoisson[{{"P",0,2}},{x},0,7]==7];
+verify["zero-frequency-wave",MLWave[{{"NN",0,2}},{x},2,3,1,t]==2+3 t];
+axes={{"DN",0,Pi},{"P",-1,2 Pi}};
+sol=MLWave[axes,{x,y},2,3,2,t];
+verify["mixed-wave",zero[D[sol,{t,2}]-4*(D[sol,{x,2}]+D[sol,{y,2}])]&&zero[(D[sol,t]/.t->0)-3 Sin[x/2]*Sin[y]]];
+verify["project-separated",zero[MLProjectTerms[{{x,1},{1,y}},{{"DD",1,Pi},{"NN",0,1}},{x,y}]-2-2/Pi]];
+verify["reject-cross-dependence",Quiet[MLProjectTerms[{{x+y,1}},axes,{x,y}]]===$Failed];
+rows=Table[{{{"DD",j,Pi}},MLProject[x,{{"DD",j,Pi}},{x}]},{j,1,3}];
+sol=MLSeries["Heat",rows,{x},t,1];
+verify["sine-coefficients",zeroVec[rows[[All,2]]-{2,-1,2/3}]];
+verify["heat-series",zero[D[sol,t]-D[sol,{x,2}]]&&zero[(sol/.t->0)-2 Sin[x]+Sin[2 x]-2 Sin[3 x]/3]];
+verify["repeat-rejected",Quiet[MLSeries["Heat",{First[rows],First[rows]},{x},t,1]]===$Failed];
+verify["domain-mismatch",Quiet[MLSeries["Heat",{{{{"DD",1,1}},1},{{{"DD",2,2}},1}},{x},t,1]]===$Failed];
+sol=MLPoisson[{{"DD",1,Pi},{"NN",2,Pi}},{x,y},5];
+verify["poisson",zero[-D[sol,{x,2}]-D[sol,{y,2}]-5 Sin[x] Cos[2 y]]];
+(* Differential-equation residuals for benchmark models from the archive. *)
+sol=MLIntegratingFactor[2*t,2*t*Exp[-t^2],{t,0},3,s];
+verify["ML-COORDINATES-01",zero[D[sol,t]+2*t*sol-2*t*Exp[-t^2]]&&zero[(sol/.t->0)-3]];
+sol=First[MLForced[{{-1}},{0},{Cos[s]},s,t]];
+verify["ML-TRANSPORT-04",zero[D[sol,t]+sol-Cos[t]]&&zero[sol/.t->0]];
+sol=MLLinear[{{-1,0,0},{1,-2,0},{0,-1,0}},{1,1,1},t];
+verify["ML-COORDINATES-12",zeroVec[D[sol,t]-{-sol[[1]],sol[[1]]-2 sol[[2]],-sol[[2]]}]&&zeroVec[(sol/.t->0)-{1,1,1}]];
+sol=First[MLLinear[{{-3}},{2},t]];
+verify["ML-REACTORS-22",zero[D[sol,t]+3 sol]&&zero[(sol/.t->0)-2]];
+(* Reciprocal concentration satisfies a linear equation for positive initial data. *)
+sol=1/MLIntegratingFactor[-6/5,11/10,{t,0},2,s];
+verify["ML-REACTORS-05",zero[D[sol,t]+6 sol/5+11 sol^2/10]&&zero[(sol/.t->0)-1/2]];
+sol=1-1/MLIntegratingFactor[0,2,{t,0},1,s];
+verify["ML-THERMO-01",zero[D[sol,t]-2*(1-sol)^2]&&zero[sol/.t->0]];
+verify["variable-matrix-rejected",Quiet[MLLinear[{{t}},{1},t]]===$Failed];
+comp=MLCompanion[{4,0,1},0];sol=MLLinear[comp[[1]],{1,0},t];
+verify["order-reduction",zeroVec[D[sol,t]-{sol[[2]],-4 sol[[1]]}]&&zeroVec[(sol/.t->0)-{1,0}]&&Max[Abs[N[(sol/.t->1)-{Cos[2],-2 Sin[2]}]]]<10^-10];
+verify["bad-order",Quiet[MLCompanion[{1,0},0]]===$Failed];
+sol=MLTwoPoint[{{0,1},{0,0}},{0,2},{t,0,1},{{1,0},{0,0}},{{0,0},{1,0}},{0,2},s];
+verify["two-point",zeroVec[sol-{t+t^2,1+2*t}]];
+sol=First[MLTwoPoint[{{-1}},{2},{t,0,1},{{1}},{{-1}},{0},s]];
+verify["periodic-ode",zero[sol-2]];
+verify["singular-periodic",Quiet[MLTwoPoint[{{0}},{1},{t,0,1},{{1}},{{-1}},{0},s]]===$Failed];
+matA={{-1,0},{1,-2}};matB={{1,0},{0,2}};
+sol=MLCoupled[{{"DD",1,Pi}},{x},matA,matB,{1,0},t];
+verify["noncommuting-diffusion",zeroVec[D[sol,t]-matA.sol-matB.D[sol,{x,2}]]&&
+ zeroVec[(sol/.t->0)-{Sin[x],0}]&&zeroVec[sol/.x->0]&&zeroVec[sol/.x->Pi]];
+gg=MLGreen[{1,x},1,{x,0,1},{1,0,0},{1,0,0},s];
+verify["green-continuity",zero[(gg[[1]]-gg[[2]])/.x->s]];
+verify["green-jump",zero[((D[gg[[2]],x]-D[gg[[1]],x])/.x->s)+1]];
+verify["green-endpoints",zero[gg[[1]]/.x->0]&&zero[gg[[2]]/.x->1]];
+verify["green-reciprocity",zero[gg[[1]]-(gg[[2]]/.{x->s,s->x})]];
+sol=MLBoundarySolve[{1,x},1,{x,0,1},{1,0,1},{1,1,0},1,s];
+verify["robin-lift",zero[-D[sol,{x,2}]-1]&&zero[(sol/.x->0)-1]&&zero[(sol+D[sol,x])/.x->1]];
+sol=MLBoundarySolve[{1,x},1,{x,0,2},{0,1,3},{1,0,2},x,s];
+verify["nonzero-flux",zero[-D[sol,{x,2}]-x]&&zero[(D[sol,x]/.x->0)-3]&&zero[(sol/.x->2)-2]];
+gg=MLGreen[{1,Log[x]},x,{x,1,E},{1,0,0},{1,0,0},s];
+verify["variable-flux-jump",zero[(x*D[gg[[2]]-gg[[1]],x]/.x->s)+1]];
+verify["singular-neumann",Quiet[MLGreen[{1,x},1,{x,0,1},{0,1,0},{0,1,0},s]]===$Failed];
+verify["bad-wronskian",Quiet[MLGreen[{1,x^2},1,{x,0,1},{1,0,0},{1,0,0},s]]===$Failed];
+rb=MLRobin[{1,1},{1,1},Pi,2,x];
+verify["robin-root",zero[rb[[2]]]&&zero[(rb[[1]]+D[rb[[1]],x])/.x->0]&&zero[D[rb[[1]],{x,2}]+4 rb[[1]]]];
+verify["robin-zero-root",MLRobin[{0,1},{0,1},1,0,x]==={1,0,0}];
+verify["free-1d",zero[MLFreeGreen[r,1]+r/2]];
+verify["free-2d",zero[2 Pi r D[MLFreeGreen[r,2],r]+1]];
+verify["free-3d",zero[4 Pi r^2 D[MLFreeGreen[r,3],r]+1]];
+verify["free-4d",zero[2 Pi^2 r^3 D[MLFreeGreen[r,4],r]+1]];
+sol=MLHeatKernel[{x,y},{1,0},2,t];
+verify["heat-kernel",zero[D[sol,t]-2*(D[sol,{x,2}]+D[sol,{y,2}])]];
+verify["invalid-time",Quiet[MLHeatKernel[{x},{0},1,0]]===$Failed];
+sol=MLSeparated["Heat",r^2 Cos[2 th],0,1,0,1,t];
+verify["disk-harmonic",zero[D[sol,t]-MLLaplacian[pol,sol]]];
+sol=MLRadialHeat[r,t,2,0,1,1];
+verify["bessel-disk",zero[sol-BesselJ[0,r] Exp[-t]]&&zero[D[sol,t]+sol]];
+
+verify["bessel-residual",Max[Table[Abs[N[(D[sol,t]-MLRadial[sol,r,2,0])/.{r->rr,t->3/5}]],{rr,{1/5,7/10,2}}]]<10^-10];
+sol=MLRadialHeat[r,t,3,0,Pi,1];
+verify["ball-3d",zero[sol/.r->1]&&zero[D[sol,t]-MLRadial[sol,r,3,0]]];
+fac={{{"DD",1,Pi},1},{{"DD",2,Pi},2}};
+compact=MLFactorHeat[{{fac,fac,fac}},{x,y,z},1,t];
+expanded=MLSeries["Heat",Table[{({"DD",#,Pi}& /@ tuple),Times@@tuple},{tuple,Tuples[{1,2},3]}],{x,y,z},t,1];
+verify["factorized-vs-eight",zero[Expand[compact-expanded]]];
+verify["factorized-two-ranks",zero[MLFactorHeat[{{fac,fac},{fac,fac}},{x,y},1,t]-2*MLFactorHeat[{{fac,fac}},{x,y},1,t]]];
+verify["factor-domain-check",Quiet[MLFactorHeat[{{fac},{{{{"NN",1,Pi},1}}}},{x},1,t]]===$Failed];
+verify["factor-input-check",Quiet[MLFactorHeat[{{{{{"DD",1,Pi},x}}}},{x},1,t]]===$Failed];
+verify["bounded-wavenumber",Quiet[MLRadialHeat[r,t,2,1,0,1]]===$Failed];
+sol=MLTaylorODE[{1,-2 x,1},0,{x,0},{1,1},10];
+res=Expand[D[sol,{x,2}]-2*x*D[sol,x]+sol];
+verify["ML-TRANSPORT-07",zeroVec[Table[Coefficient[res,x,j],{j,0,8}]]&&zero[(sol/.x->0)-1]&&zero[(D[sol,x]/.x->0)-1]];
+sol=MLTaylorODE[{1,1},x,{x,1},{0},6];
+verify["shifted-ordinary-point",zero[sol-(x-1)]];
+verify["singular-ordinary-point",Quiet[MLTaylorODE[{1,x},0,{x,0},{1},5]]===$Failed];
+
+Clear[a,b];
+rhs={-a*b,a*b-b};sol=MLLocalIVP[rhs,{a,b},{t,0},{1,1},5];
+res=Expand[D[sol,t]-(rhs/.Thread[{a,b}->sol])];
+verify["nonlinear-ivp",zeroVec[Table[Coefficient[res[[i]],t,j],{i,2},{j,0,4}]]&&zeroVec[(sol/.t->0)-{1,1}]];
+verify["invalid-states",Quiet[MLLocalIVP[{a,b},{a,a},{t,0},{0,0},2]]===$Failed];
+sol=MLLocalIVP[{Exp[t]-a},{a},{t,0},{0},5];
+verify["analytic-source",zero[First[sol]-t-t^3/6-t^5/120]];
+gg=MLGreen[{Exp[x],Exp[-x]},1,{x,0,1},{1,0,0},{1,0,0},s];
+verify["screened-green",zero[D[gg[[1]],{x,2}]-gg[[1]]]&&zero[Together[((D[gg[[2]]-gg[[1]],x]/.x->s)+1)/.Sinh[1]->(E-1/E)/2]]];
+sol=MLCharacteristics[{4,-7,3},{x,y},f,g];
+verify["characteristics",zero[4*D[sol,{x,2}]-7*D[sol,x,y]+3*D[sol,{y,2}]]];
+sol=MLCharacteristics[{1,-2,1},{x,y},f,g];
+verify["double-characteristic",zero[D[sol,{x,2}]-2*D[sol,x,y]+D[sol,{y,2}]]];
+sol=MLCharacteristics[{0,1,1},{x,y},f,g];
+verify["swapped-characteristic",zero[D[sol,x,y]+D[sol,{y,2}]]];
+sol=MLCharacteristics[{1,0,1},{x,y},Function[z,z^2],Function[z,z^2]];
+verify["analytic-harmonic",zero[D[sol,{x,2}]+D[sol,{y,2}]]];
+verify["degenerate-operator",Quiet[MLCharacteristics[{0,0,0},{x,y},f,g]]===$Failed];
+Print["TOTAL ",count,"  FAILURES ",Length[failed]];
+If[Length[failed]>0,Print[failed];Exit[1]];
