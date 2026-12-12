@@ -7,7 +7,7 @@ Cell["Mix n ethanol molecules with 100 water molecules using rounded molar masse
 Cell["Avogadro's constant cancels. Inverting the mass fraction must recover n/100. Scaling both counts leaves the fraction unchanged.", "Text"],
 Cell["Evaluate each check separately in a fresh kernel. The expected value is True. These are new benchmark problems. Citations point to the source context and do not imply reproduction of its outputs.", "Text"],
 Cell["Method and implementation", "Section"],
-Cell["Mongelli et al., polymer surface activity in cosolvated systems, Polymer (2016), research context  https://doi.org/10.1016/j.polymer.2015.11.003", "Text"],
+Cell["G. F. Mongelli, The surface activity of polymers in cosolvated systems determined from computational simulation, Polymer 82 (2016), 133-137. Research context  https://doi.org/10.1016/j.polymer.2015.11.003", "Text"],
 Cell["Wolfram Research, VerificationTest. https://reference.wolfram.com/language/ref/VerificationTest.html", "Text"],
 Cell["Copyright (c) 2026 Guy Francis Mongelli, doing business as Mongelli Labs. All rights reserved for new original material. Earlier and third-party work retains its own terms.", "Text"],
 Cell["ML-MIXTURES-01   /   n = 1", "Subsection"],

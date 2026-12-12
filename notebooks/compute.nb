@@ -13,17 +13,17 @@ Cell["Copyright (c) 2026 Guy Francis Mongelli, doing business as Mongelli Labs. 
 Cell["ML-COMPUTE-01   /   n = 1", "Subsection"],
 Cell["Mongelli Labs assignment. Use n = 1. Record your derivation and one independent check before running the test.", "Text"],
 Cell[BoxData[RowBox[{"VerificationTest","[","With","[","{","n","=","1","}",",","Module","[","{","a","=","Range","[","n","]",",","b","=","Range","[","n","+","1",",","2","*","n","]","}",",","Total","[","a","^","2","]","+","Total","[","b","^","2","]","==","2","*","n","*","(","2","*","n","+","1",")","*","(","4","*","n","+","1",")","/","6","]","]",",","True",",","TestID","->","\"ML-COMPUTE-01\"","]"}]], "Input"],
-Cell["Original Mongelli Labs benchmark. Compare serial evaluation with partitioned evaluation, including data movement in elapsed time.", "Text"],
+Cell["Compare the time spent copying two blocks with the time spent reducing them. For 64-bit input values, report the 16 n input bytes separately from the result.", "Text"],
 Cell["ML-COMPUTE-02   /   n = 2", "Subsection"],
 Cell["Mongelli Labs assignment. Use n = 2. Record your derivation and one independent check before running the test.", "Text"],
 Cell[BoxData[RowBox[{"VerificationTest","[","With","[","{","n","=","2","}",",","Module","[","{","a","=","Range","[","n","]",",","b","=","Range","[","n","+","1",",","2","*","n","]","}",",","Total","[","a","^","2","]","+","Total","[","b","^","2","]","==","2","*","n","*","(","2","*","n","+","1",")","*","(","4","*","n","+","1",")","/","6","]","]",",","True",",","TestID","->","\"ML-COMPUTE-02\"","]"}]], "Input"],
-Cell["Original Mongelli Labs benchmark. Compare serial evaluation with partitioned evaluation, including data movement in elapsed time.", "Text"],
+Cell["Time a serial baseline and two independent workers on the same input. Calculate speedup as serial time divided by parallel time. Repeat with a larger array and report the median of five runs.", "Text"],
 Cell["ML-COMPUTE-03   /   n = 3", "Subsection"],
 Cell["Mongelli Labs assignment. Use n = 3. Record your derivation and one independent check before running the test.", "Text"],
 Cell[BoxData[RowBox[{"VerificationTest","[","With","[","{","n","=","3","}",",","Module","[","{","a","=","Range","[","n","]",",","b","=","Range","[","n","+","1",",","2","*","n","]","}",",","Total","[","a","^","2","]","+","Total","[","b","^","2","]","==","2","*","n","*","(","2","*","n","+","1",")","*","(","4","*","n","+","1",")","/","6","]","]",",","True",",","TestID","->","\"ML-COMPUTE-03\"","]"}]], "Input"],
-Cell["Original Mongelli Labs benchmark. Compare serial evaluation with partitioned evaluation, including data movement in elapsed time.", "Text"],
+Cell["Compare contiguous blocks with odd and even indices. Account for all indices exactly once and verify that the two sums agree before comparing scheduling costs.", "Text"],
 Cell["ML-COMPUTE-04   /   n = 4", "Subsection"],
 Cell["Mongelli Labs assignment. Use n = 4. Record your derivation and one independent check before running the test.", "Text"],
 Cell[BoxData[RowBox[{"VerificationTest","[","With","[","{","n","=","4","}",",","Module","[","{","a","=","Range","[","n","]",",","b","=","Range","[","n","+","1",",","2","*","n","]","}",",","Total","[","a","^","2","]","+","Total","[","b","^","2","]","==","2","*","n","*","(","2","*","n","+","1",")","*","(","4","*","n","+","1",")","/","6","]","]",",","True",",","TestID","->","\"ML-COMPUTE-04\"","]"}]], "Input"],
-Cell["Original Mongelli Labs benchmark. Compare serial evaluation with partitioned evaluation, including data movement in elapsed time.", "Text"]
+Cell["Check whether the desired accelerator is available before timing it. If it is unavailable, report the device run as skipped. Use the exact integer result as a CPU reference and separate startup cost from steady-state time.", "Text"]
 }, StyleDefinitions -> "Default.nb"]

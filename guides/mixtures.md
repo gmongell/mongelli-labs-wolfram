@@ -8,7 +8,7 @@ Mix n ethanol molecules with 100 water molecules using rounded molar masses 46.0
 
 [Open the notebook](../notebooks/mixtures.nb) · [Method reference](https://doi.org/10.1016/j.polymer.2015.11.003) · [All subjects](../README.md)
 
-Mongelli et al., polymer surface activity in cosolvated systems, Polymer (2016), research context
+G. F. Mongelli, The surface activity of polymers in cosolvated systems determined from computational simulation, Polymer 82 (2016), 133-137. Research context
 
 Each row uses a separate value of n. The last column compares extracted inputs where a close match exists. Follow the file link for original authorship, terms and dependencies.
 
