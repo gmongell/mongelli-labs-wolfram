@@ -1,0 +1,22 @@
+(* Wolfram Notebook File *)
+(* Copyright (c) 2026 Guy Francis Mongelli, doing business as Mongelli Labs. All rights reserved for new original material. *)
+Notebook[{
+Cell["Mongelli Labs | Parallel heat-equation field sweep","Title"],
+Cell["Guy Francis Mongelli | Engineering research and software development | 2026","Subtitle"],
+Cell["Project summary","Section"],
+Cell["Evaluate a finite sine-mode solution of the homogeneous Dirichlet heat equation on a bounded interval. The solver separates spatial and temporal factors, uses a CPU matrix product, and optionally distributes independent time columns to already launched local kernels. CUDA is an explicit experimental option; it is not required.","Text"],
+Cell["Assumptions: constant positive thermal diffusivity alpha (length^2/time), interval length L, homogeneous endpoint temperatures after subtraction of a constant reference, positive integer mode indices, and supplied temperature-mode amplitudes. Position and time must use units consistent with L and alpha. Rows index position; columns index time. Truncation and floating-point error are distinct.","Text"],
+Cell["Rights: Copyright (c) 2026 Guy Francis Mongelli, doing business as Mongelli Labs. All rights reserved for original additions. Existing licenses and third-party rights are preserved. See ../RIGHTS.md.","Text"],
+Cell["Run from the repository root in a fresh local kernel","Section"],
+Cell[BoxData[RowBox[{"Get","[","\"performance/HeatSweep.wl\"","]"}]],"Input"],
+Cell[BoxData[RowBox[{"MLHeatSweep","[",RowBox[{"{","1",",","3","}"}],",",RowBox[{"{","2",",",RowBox[{"-","1","/","4"}],"}"}],",",RowBox[{"{","0",",",RowBox[{"1","/","4"}],",",RowBox[{"1","/","2"}],",","1","}"}],",",RowBox[{"{","0",",",RowBox[{"1","/","100"}],",",RowBox[{"1","/","10"}],"}"}],",",RowBox[{"1","/","10"}],",","1",",","\"CPU\"","]"}]],"Input"],
+Cell["For optional parallel evaluation, launch two local kernels (license permitting) in a fresh session. The parallel method returns the actual positive kernel IDs; it refuses implicit serial fallback.","Text"],
+Cell[BoxData[RowBox[{"LaunchKernels","[","2","]"}]],"Input"],
+Cell[BoxData[RowBox[{"MLHeatSweep","[",RowBox[{"{","1",",","3","}"}],",",RowBox[{"{","2",",",RowBox[{"-","1","/","4"}],"}"}],",",RowBox[{"{","0",",",RowBox[{"1","/","4"}],",",RowBox[{"1","/","2"}],",","1","}"}],",",RowBox[{"{","0",",",RowBox[{"1","/","100"}],",",RowBox[{"1","/","10"}],"}"}],",",RowBox[{"1","/","10"}],",","1",",","\"Parallel\"","]"}]],"Input"],
+Cell["Close only the local subkernels in this fresh session when finished.","Text"],
+Cell[BoxData[RowBox[{"CloseKernels","[","]"}]],"Input"],
+Cell["Verification and citations","Section"],
+Cell["Run performance/HeatSweepChecks.wls with wolframscript -local -file from the repository root. The CUDA path requires a compatible NVIDIA device, driver and previously installed Wolfram CUDA resources. It is not qualified by CPU checks.","Text"],
+Cell["Code citation: Guy Francis Mongelli d/b/a Mongelli Labs, MongelliHeatSweep, 2026, repository path performance/HeatSweep.wl; cite the exact Git commit used. Related derivation: guides/transport.md and equations/MongelliDE.wl in the same repository.","Text"],
+Cell["Wolfram Research, Dot: https://reference.wolfram.com/language/ref/Dot.html ; ParallelMap: https://reference.wolfram.com/language/ref/ParallelMap.html ; LaunchKernels: https://reference.wolfram.com/language/ref/LaunchKernels.html ; CUDADot: https://reference.wolfram.com/language/CUDALink/ref/CUDADot.html","Text"]
+},WindowTitle->"Mongelli Labs - Heat Sweep",StyleDefinitions->"Default.nb"]

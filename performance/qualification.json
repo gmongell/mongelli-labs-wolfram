@@ -1,0 +1,43 @@
+{
+  "status": "development",
+  "date": "2026-12-14",
+  "base_commit": "87d17f21a3ddbcd8012475d43a1cbe58e8a4bf73",
+  "environment": "Native Wolfram 15, Windows x86-64, local kernels",
+  "legacy": {
+    "engineering": 196,
+    "differential_equations": 97,
+    "native_additional": 4,
+    "failures": 0
+  },
+  "new_heat_sweep": {
+    "passed": 17,
+    "failed": 0,
+    "kernels": 2,
+    "observed_kernel_ids": [
+      1,
+      2
+    ],
+    "grid": {
+      "modes": 64,
+      "positions": 257,
+      "times": 64
+    },
+    "benchmark_cpu_median_seconds": 0.0379895,
+    "benchmark_parallel_median_seconds": 0.0440232,
+    "repetitions": 3,
+    "gpu": "skipped; no qualified device/runtime",
+    "notebook": "held expression and five input box syntax checks; no front-end rendering"
+  },
+  "tested_git_blobs": {
+    "README.md": "0218cd0f7ad6f8330224e22c22db22c721becad8",
+    "HeatSweep.nb": "682728b4ebf68266c5ec44c7bdd2ace46f4edd24",
+    "HeatSweepChecks.wls": "9fa72594d4a58756af2df0e4e4b9da6503ba44cf",
+    "HeatSweep.wl": "9412fd6defdc7f2da80ca75e6684c79a514e2786"
+  },
+  "limitations": [
+    "CPU Dot may use internal threads; no single-threaded claim",
+    "Timing is workload-specific, excludes kernel launch, and is not evidence of speedup",
+    "Unsigned development addition; signed base manifest does not cover new files",
+    "No historical notebook execution or rights reassignment claimed"
+  ]
+}
